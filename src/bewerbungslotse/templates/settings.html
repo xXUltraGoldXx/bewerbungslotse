@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Einstellungen') }}{% endblock %}
+{% block main %}
+<h1>{{ _('Einstellungen') }}</h1>
+<nav class="tabs" aria-label="{{ _('Einstellungen') }}">{% for id, label in pages.items() %}<a href="{{ url_for('settings', page=id) }}"{% if id == page %} aria-current="page"{% endif %}>{{ _(label) }}</a>{% endfor %}</nav>
+{% if fields %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for f in fields %}{% set key, label, kind, help = f[0], f[1], f[2], f[3] %}
+  {% if kind == 'check' %}
+    <label class="check"><input type="checkbox" name="{{ key }}" value="1"{% if values[key] == '1' %} checked{% endif %}> {{ _(label) }}</label>
+  {% else %}
+    <label>{{ _(label) }}
+    {% if kind == 'area' %}<textarea name="{{ key }}" rows="5">{{ values[key] }}</textarea>
+    {% elif kind == 'select' %}<select name="{{ key }}">{% for v, l in f[4] %}<option value="{{ v }}"{% if values[key] == v %} selected{% endif %}>{{ _(l) }}</option>{% endfor %}</select>
+    {% elif kind == 'secret' %}<input type="password" name="{{ key }}" autocomplete="new-password" placeholder="{{ '•••••••• (' + _('ist gesetzt') + ')' if isset[key] else '' }}">
+    {% elif kind == 'number' %}<input type="number" min="0" name="{{ key }}" value="{{ values[key] }}">
+    {% elif kind == 'time' %}<input type="time" name="{{ key }}" value="{{ values[key] }}">
+    {% else %}<input name="{{ key }}" value="{{ values[key] }}">{% endif %}
+    </label>
+    {% if kind == 'secret' and isset[key] %}<label class="check small"><input type="checkbox" name="clear:{{ key }}" value="1"> {{ _('gespeicherten Wert löschen') }}</label>{% endif %}
+  {% endif %}
+  {% if help %}<p class="hint">{{ _(help) }}</p>{% endif %}
+  {% endfor %}
+  <button class="primary">{{ _('Speichern') }}</button>
+</form>
+{% if page == 'mail' %}<form method="post" action="{{ url_for('mail_test') }}" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Verbindung testen') }}</button></form>{% endif %}
+{% elif page == 'unterlagen' %}
+<section class="card">
+  {% for d in docs %}
+  <div class="docrow"><a href="{{ url_for('document', doc_id=d.id) }}">{{ d.name }}</a> <small>{{ (d.size / 1024)|round|int }} kB · {{ _('wird angehängt') if d.attach else _('nicht anhängen') }}</small>
+    <form method="post" action="{{ url_for('document_action', doc_id=d.id, action='toggle') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('nicht anhängen') if d.attach else _('anhängen') }}</button></form>
+    <form method="post" action="{{ url_for('document_action', doc_id=d.id, action='delete') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">{{ _('Löschen') }}</button></form></div>
+  {% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endfor %}
+</section>
+<form method="post" action="{{ url_for('document_upload') }}" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ _('PDF-Datei') }}<input type="file" name="file" accept="application/pdf" required></label>
+  <label>{{ _('Anzeigename') }}<input name="name" maxlength="80" placeholder="Lebenslauf.pdf"></label>
+  <p class="hint">{{ _('Nur PDF-Dateien bis 8 MB.') }}</p>
+  <button class="primary">{{ _('Hochladen') }}</button>
+</form>
+{% elif page == 'sicherheit' %}
+<form method="post" action="{{ url_for('password_change') }}" class="card narrow">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ _('Aktuelles Passwort') }}<input type="password" name="current" required autocomplete="current-password"></label>
+  <label>{{ _('Neues Passwort') }}<input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
+  <label>{{ _('Passwort wiederholen') }}<input type="password" name="repeat" required minlength="10" autocomplete="new-password"></label>
+  <button class="primary">{{ _('Passwort ändern') }}</button>
+</form>
+{% endif %}
+{% endblock %}

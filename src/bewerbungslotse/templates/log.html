@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Protokoll') }}{% endblock %}
+{% block main %}
+<h1>{{ _('Protokoll') }}</h1>
+<section class="card">
+{% for l in log %}<p class="logline {{ l.level }}"><time>{{ l.at|replace('T', ' ') }}</time> {{ l.text }}</p>
+{% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endfor %}
+</section>
+{% endblock %}

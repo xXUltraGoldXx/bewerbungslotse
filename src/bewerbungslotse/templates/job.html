@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('jobs') }}">← {{ _('Stellen') }}</a></p>
+<div class="head"><h1><span class="fit fit{{ job.fit }}">{{ job.fit }}</span> {{ job.title }}</h1></div>
+<p class="sub">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %} · {{ job.source }}</p>
+<div class="actions">
+  {% if draft %}<a class="button primary" href="{{ url_for('draft', draft_id=draft.id) }}">{{ _('Entwurf') }} {{ _('Öffnen') }}</a>
+  {% else %}<form method="post" action="{{ url_for('job_action', job_id=job.id, action='draft') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">{{ _('Anschreiben entwerfen') }}</button></form>{% endif %}
+  {% if job.state != 'applied' %}<form method="post" action="{{ url_for('job_action', job_id=job.id, action='track') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('In den Tracker (selbst beworben)') }}</button></form>{% endif %}
+  {% if job.state in ('dismissed', 'excluded') %}<form method="post" action="{{ url_for('job_action', job_id=job.id, action='restore') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Zurückholen') }}</button></form>
+  {% elif job.state != 'applied' %}<form method="post" action="{{ url_for('job_action', job_id=job.id, action='dismiss') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Verwerfen') }}</button></form>{% endif %}
+  {% if safe_url(job.url) %}<a class="button" href="{{ safe_url(job.url) }}" target="_blank" rel="noopener noreferrer">{{ _('Zur Anzeige') }} ↗</a>{% endif %}
+</div>
+<div class="cols">
+<section class="card"><h2>{{ _('Bewertung') }}</h2>
+  {% if job.excluded %}<p class="flash error">{{ _('Aussortiert, weil') }}: {{ job.excluded }}</p>{% endif %}
+  <ul class="plain">{% for r in job.reasons|fromjson %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% if job.ai_note %}<p><b>{{ _('Einschätzung der KI') }}:</b> {{ job.ai_note }}</p>{% endif %}
+  <dl>
+    {% if job.salary %}<dt>{{ _('Gehalt') }}</dt><dd>{{ job.salary }}</dd>{% endif %}
+    {% if job.posted %}<dt>{{ _('Veröffentlicht') }}</dt><dd>{{ job.posted }}</dd>{% endif %}
+    {% if job.email %}<dt>{{ _('Kontakt in der Anzeige') }}</dt><dd>{{ job.email }}</dd>{% endif %}
+  </dl>
+</section>
+<section class="card wide"><h2>{{ _('Anzeigentext') }}</h2><div class="adtext">{{ job.text }}</div></section>
+</div>
+{% endblock %}

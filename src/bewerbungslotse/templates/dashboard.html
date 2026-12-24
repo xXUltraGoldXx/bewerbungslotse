@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Übersicht') }}{% endblock %}
+{% block main %}
+<div class="head"><h1>{{ _('Übersicht') }}</h1>
+  <div class="actions">
+    <form method="post" action="{{ url_for('run', what='search') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">{{ _('Suche starten') }}</button></form>
+    <form method="post" action="{{ url_for('run', what='inbox') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Postfach lesen') }}</button></form>
+  </div>
+</div>
+{% for d in unclear %}<p class="flash error">{{ _('Versand unklar, bitte prüfen:') }} <a href="{{ url_for('draft', draft_id=d.id) }}">{{ d.subject or d.to_addr }}</a></p>{% endfor %}
+{% if todo.profile or todo.search or todo.mail %}
+<section class="card"><h2>{{ _('Erste Schritte') }}</h2><ol class="steps">
+  <li class="{{ 'done' if not todo.profile }}"><a href="{{ url_for('settings', page='profil') }}">{{ _('Profil ausfüllen') }}</a></li>
+  <li class="{{ 'done' if not todo.search }}"><a href="{{ url_for('settings', page='suche') }}">{{ _('Suchkriterien festlegen') }}</a></li>
+  <li class="{{ 'done' if not todo.mail }}"><a href="{{ url_for('settings', page='mail') }}">{{ _('Mailkonto verbinden (optional)') }}</a></li>
+</ol></section>
+{% endif %}
+<div class="tiles">
+  <a class="tile" href="{{ url_for('jobs') }}"><b>{{ stats.new }}</b><span>{{ _('Neue Stellen') }}</span><small>{{ stats.top }} {{ _('davon Fit 4–5') }}</small></a>
+  <a class="tile" href="{{ url_for('jobs', state='drafted') }}"><b>{{ stats.drafts }}</b><span>{{ _('Offene Entwürfe') }}</span></a>
+  <a class="tile" href="{{ url_for('tracker_list') }}"><b>{{ stats.apps }}</b><span>{{ _('Bewerbungen') }}</span><small>{{ stats.open }} {{ _('Laufend') }}</small></a>
+</div>
+<div class="cols">
+<section class="card"><h2>{{ _('Nächste Termine') }}</h2>
+  {% for a in upcoming %}<p><a href="{{ url_for('application', app_id=a.id) }}"><b>{{ a.appointment|replace('T', ' ') }}</b> · {{ a.company }} – {{ a.position }}</a></p>
+  {% else %}<p class="hint">{{ _('Keine Termine eingetragen.') }}</p>{% endfor %}
+</section>
+<section class="card"><h2>{{ _('Letzte Läufe') }}</h2>
+  {% for l in log %}<p class="logline {{ l.level }}"><time>{{ l.at|replace('T', ' ') }}</time> {{ l.text }}</p>
+  {% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

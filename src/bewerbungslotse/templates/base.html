@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}{% endblock %} · Bewerbungslotse</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="26" height="26">Bewerbungslotse</a>
+  {% if logged_in %}
+  <nav aria-label="Hauptmenü">
+    {% for ep, label in [('dashboard','Übersicht'),('jobs','Stellen'),('tracker_list','Tracker'),('inbox','Postfach'),('cv','Lebenslauf'),('settings_home','Einstellungen'),('log','Protokoll')] %}
+    <a href="{{ url_for(ep) }}"{% if request.endpoint == ep or (ep == 'settings_home' and request.endpoint == 'settings') %} aria-current="page"{% endif %}>{{ _(label) }}</a>
+    {% endfor %}
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">{{ _('Abmelden') }}</button></form>
+  {% endif %}
+</header>
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+<footer>Bewerbungslotse {{ version }} · AGPL-3.0</footer>
+</body>
+</html>

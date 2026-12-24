@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Lebenslauf') }}{% endblock %}
+{% block main %}
+<p class="hint noprint">{{ _('Drucken oder als PDF speichern: Druckfunktion des Browsers (Strg+P).') }}</p>
+<article class="cv">
+  <header><h1>{{ p.name or 'Name' }}</h1><p class="sub">{{ p.headline }}</p>
+  <p>{{ [p.address, p.phone, p.email]|select|join(' · ') }}</p></header>
+  {% if p.summary %}<section><h2>{{ _('Profil') }}</h2><p>{{ p.summary }}</p></section>{% endif %}
+  {% if experience %}<section><h2>{{ _('Berufserfahrung') }}</h2>
+    {% for e in experience %}<div class="cvrow"><span>{{ e[0] }}</span><div><b>{{ e[1] }}</b>{% if e[2] %} · {{ e[2] }}{% endif %}{% if e[3] %}<p>{{ e[3] }}</p>{% endif %}</div></div>{% endfor %}</section>{% endif %}
+  {% if education %}<section><h2>{{ _('Ausbildung') }}</h2>
+    {% for e in education %}<div class="cvrow"><span>{{ e[0] }}</span><div><b>{{ e[1] }}</b>{% if e[2] %} · {{ e[2] }}{% endif %}</div></div>{% endfor %}</section>{% endif %}
+  {% if skills %}<section><h2>{{ _('Kenntnisse') }}</h2><ul class="plain">{% for s in skills %}<li>{{ s }}</li>{% endfor %}</ul></section>{% endif %}
+  {% if p.languages %}<section><h2>{{ _('Sprachen') }}</h2><p>{{ p.languages }}</p></section>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Postfach') }}{% endblock %}
+{% block main %}
+<div class="head"><h1>{{ _('Postfach') }}</h1>
+  <div class="actions"><form method="post" action="{{ url_for('run', what='inbox') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/inbox"><button class="primary">{{ _('Postfach lesen') }}</button></form></div>
+</div>
+<p class="hint">{{ _('Hier erscheinen nur Mails, die zu einer Bewerbung im Tracker gehören. Das Postfach wird nur gelesen, andere Mails werden nicht gespeichert.') }}</p>
+{% set kinds = {'interview': 'Einladung', 'rejection': 'Absage', 'confirmation': 'Eingangsbestätigung', 'action': 'Handlung nötig', 'other': 'Antwort'} %}
+{% if mails %}
+<div class="tablewrap"><table>
+<thead><tr><th>{{ _('Erkannt als') }}</th><th>{{ _('Betreff') }}</th><th>{{ _('Von') }}</th><th>{{ _('Bewerbung') }}</th></tr></thead>
+<tbody>
+{% for m in mails %}
+<tr><td><span class="status k-{{ m.kind }}">{{ _(kinds[m.kind]) }}</span></td>
+<td><b>{{ m.subject }}</b><br><small>{{ m.snippet[:160] }}</small></td><td>{{ m.from_addr }}<br><small>{{ m.date }}</small></td>
+<td>{% if m.application_id %}<a href="{{ url_for('application', app_id=m.application_id) }}">{{ m.company }}</a>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endif %}
+{% endblock %}

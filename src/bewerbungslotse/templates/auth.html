@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Einrichtung') if mode == 'setup' else _('Anmelden') }}{% endblock %}
+{% block main %}
+<section class="card narrow">
+  <h1>{{ _('Einrichtung') if mode == 'setup' else _('Anmelden') }}</h1>
+  {% if mode == 'setup' %}<p>{{ _('Lege ein Passwort für die Oberfläche fest. Es gibt genau ein Konto.') }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ _('Passwort') }}<input type="password" name="password" required autofocus autocomplete="{{ 'new-password' if mode == 'setup' else 'current-password' }}"{% if mode == 'setup' %} minlength="10"{% endif %}></label>
+    {% if mode == 'setup' %}
+    <label>{{ _('Passwort wiederholen') }}<input type="password" name="repeat" required minlength="10" autocomplete="new-password"></label>
+    <p class="hint">{{ _('Mindestens 10 Zeichen.') }}</p>
+    {% endif %}
+    <button class="primary">{{ _('Passwort festlegen') if mode == 'setup' else _('Anmelden') }}</button>
+  </form>
+</section>
+{% endblock %}

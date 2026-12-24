@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Tracker') }}{% endblock %}
+{% block main %}
+<div class="head"><h1>{{ _('Tracker') }}</h1>
+  <div class="actions">
+    <a class="button primary" href="{{ url_for('application_new') }}">{{ _('Neue Bewerbung') }}</a>
+    <a class="button" href="{{ url_for('export_csv') }}">{{ _('Export CSV') }}</a>
+    <a class="button" href="{{ url_for('export_xlsx') }}">{{ _('Export Excel') }}</a>
+    <a class="button" href="{{ url_for('export_ics') }}">{{ _('Kalender (ICS)') }}</a>
+  </div>
+</div>
+{% if apps %}
+<div class="tablewrap"><table>
+<thead><tr><th>{{ _('Firma') }}</th><th>{{ _('Stelle') }}</th><th>{{ _('Status') }}</th><th>{{ _('Beworben am') }}</th><th>{{ _('Termin') }}</th><th>{{ _('Nächster Schritt') }}</th></tr></thead>
+<tbody>
+{% for a in apps %}
+<tr><td><a href="{{ url_for('application', app_id=a.id) }}">{{ a.company }}</a></td><td>{{ a.position }}</td>
+<td><span class="status s-{{ a.status }}">{{ _(STATUS_LABEL[a.status]) }}</span></td><td>{{ a.applied_on }}</td><td>{{ a.appointment|replace('T', ' ') }}</td><td>{{ a.next_step }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endif %}
+{% endblock %}

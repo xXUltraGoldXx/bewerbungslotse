@@ -1,0 +1,28 @@
+services:
+  bewerbungslotse:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Reachable from this machine only. Put a TLS reverse proxy in front before opening it to a network.
+      - "127.0.0.1:8484:8484"
+    volumes:
+      - lotse-data:/data
+    environment:
+      # Optional: keep the encryption key out of the data folder (create one with `bewerbungslotse genkey`).
+      BL_SECRET_KEY: ${BL_SECRET_KEY:-}
+      # Set to 1 when served over https so the session cookie is marked Secure.
+      BL_HTTPS: ${BL_HTTPS:-0}
+      # Host names the interface answers to besides localhost, e.g. "lotse.example.org".
+      BL_ALLOWED_HOSTS: ${BL_ALLOWED_HOSTS:-}
+      # The daily search time is local time.
+      TZ: ${TZ:-Europe/Berlin}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  lotse-data:

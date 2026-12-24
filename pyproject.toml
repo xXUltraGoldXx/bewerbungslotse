@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bewerbungslotse"
+version = "0.1.0"
+description = "Self-hosted job application assistant: search, score, draft, send, track."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "xXUltraGoldXx" }]
+keywords = ["job search", "application tracker", "self-hosted", "bewerbung"]
+classifiers = [
+    "Framework :: Flask",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business",
+]
+dependencies = [
+    "flask>=3.0",
+    "waitress>=3.0",
+    "cryptography>=42",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=1.0"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/xXUltraGoldXx/bewerbungslotse"
+Issues = "https://github.com/xXUltraGoldXx/bewerbungslotse/issues"
+
+[project.scripts]
+bewerbungslotse = "bewerbungslotse.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bewerbungslotse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

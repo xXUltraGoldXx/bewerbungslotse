@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Neue Bewerbung') if new else a.company }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('tracker_list') }}">← {{ _('Tracker') }}</a></p>
+<h1>{{ _('Neue Bewerbung') if new else _('Bewerbung bearbeiten') }}</h1>
+<div class="cols">
+<form method="post" class="card wide grid">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ _('Firma') }}<input name="company" value="{{ a.company }}" required maxlength="200"></label>
+  <label>{{ _('Stelle') }}<input name="position" value="{{ a.position }}" required maxlength="200"></label>
+  <label>{{ _('Status') }}<select name="status">{% for s, l in STATUS_LABEL.items() %}<option value="{{ s }}"{% if a.status == s %} selected{% endif %}>{{ _(l) }}</option>{% endfor %}</select></label>
+  <label>{{ _('Beworben am') }}<input type="date" name="applied_on" value="{{ a.applied_on }}"></label>
+  <label>{{ _('Weg') }}<input name="channel" value="{{ a.channel }}" maxlength="100" placeholder="E-Mail, Portal, …"></label>
+  <label>{{ _('Link') }}<input type="url" name="link" value="{{ a.link }}" maxlength="500"></label>
+  <label>{{ _('Kontakt') }}<input name="contact" value="{{ a.contact }}" maxlength="200"></label>
+  <label>{{ _('E-Mail') }}<input type="email" name="contact_email" value="{{ a.contact_email }}" maxlength="200"></label>
+  <label>{{ _('Gehaltswunsch') }}<input name="salary_wish" value="{{ a.salary_wish }}" maxlength="60"></label>
+  <label>{{ _('Termin') }}<input type="datetime-local" name="appointment" value="{{ a.appointment }}"></label>
+  <label class="full">{{ _('Nächster Schritt') }}<input name="next_step" value="{{ a.next_step }}" maxlength="300"></label>
+  <label class="full">{{ _('Notizen') }}<textarea name="notes" rows="6" maxlength="5000">{{ a.notes }}</textarea></label>
+  <div class="full"><button class="primary">{{ _('Speichern') }}</button></div>
+</form>
+{% if not new %}
+<section class="card"><h2>{{ _('Verlauf') }}</h2>
+  {% for e in events %}<p class="logline"><time>{{ e.at|replace('T', ' ') }}</time> {{ e.text }}</p>{% endfor %}
+  <div class="actions">
+  {% if a.appointment %}<a class="button" href="{{ url_for('export_ics_one', app_id=a.id) }}">{{ _('Termin als ICS') }}</a>{% endif %}
+  {% if safe_url(a.link) %}<a class="button" href="{{ safe_url(a.link) }}" target="_blank" rel="noopener noreferrer">{{ _('Zur Anzeige') }} ↗</a>{% endif %}
+  <form method="post" action="{{ url_for('application_delete', app_id=a.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">{{ _('Löschen') }}</button></form>
+  </div>
+</section>
+{% endif %}
+</div>
+{% endblock %}

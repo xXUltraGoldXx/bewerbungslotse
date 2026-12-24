@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Entwurf') }}{% endblock %}
+{% block main %}
+{% if job %}<p><a href="{{ url_for('job', job_id=job.id) }}">← {{ job.title }} – {{ job.company }}</a></p>{% endif %}
+<h1>{{ _('Entwurf') }}</h1>
+{% if d.state == 'sent' %}<p class="flash">{{ _('Gesendet am') }} {{ d.sent_at|replace('T', ' ') }}</p>{% endif %}
+{% if d.state == 'sending' %}<p class="flash">{{ _('Diese Mail wird gerade gesendet. Die Seite in einer Minute neu laden.') }}</p>{% endif %}
+{% if d.state == 'unclear' %}<div class="flash error"><p>{{ _('Ob diese Mail verschickt wurde, ist offen. Sieh im Ordner „Gesendet“ deines Mailkontos nach. Nicht jeder Anbieter legt dort eine Kopie ab: Fehlt sie, heißt das nicht sicher, dass nichts rausging. Im Zweifel bei der Firma nachfragen statt ein zweites Mal senden.') }}</p>
+<form method="post" action="{{ url_for('draft_reset', draft_id=d.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Nicht verschickt: zurück zum Entwurf') }}</button></form>
+<form method="post" action="{{ url_for('draft_confirm', draft_id=d.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ _('Wurde verschickt: in den Tracker eintragen') }}</button></form></div>{% endif %}
+<form method="post" class="card" id="draft">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ _('An') }}<input type="email" name="to_addr" value="{{ d.to_addr }}"{% if d.state != 'draft' %} readonly{% endif %}></label>
+  <label>{{ _('Betreff') }}<input name="subject" value="{{ d.subject }}" maxlength="200"{% if d.state != 'draft' %} readonly{% endif %}></label>
+  <label>{{ _('Text') }}<textarea name="body" rows="18"{% if d.state != 'draft' %} readonly{% endif %}>{{ d.body }}</textarea></label>
+  <p><b>{{ _('Anhänge') }}:</b> {% for doc in docs %}{{ doc.name }}{{ ', ' if not loop.last }}{% else %}<span class="hint">{{ _('Keine Anhänge hinterlegt. Unterlagen lassen sich in den Einstellungen hochladen.') }}</span>{% endfor %}</p>
+  {% if d.state == 'draft' %}<button>{{ _('Speichern') }}</button>{% endif %}
+</form>
+{% if d.state == 'draft' %}
+<section class="card">
+  <p class="hint">{{ _('Die Mail geht über dein eigenes Mailkonto an die Adresse oben. Vorher speichern, wenn du etwas geändert hast.') }}</p>
+  <div class="actions">
+  <form method="post" action="{{ url_for('draft_send', draft_id=d.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">{{ _('Jetzt senden') }}</button></form>
+  <form method="post" action="{{ url_for('draft_delete', draft_id=d.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">{{ _('Entwurf löschen') }}</button></form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
