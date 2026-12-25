@@ -84,13 +84,7 @@ def run_search(store, fetch=sources.fetch, complete="auto", smtp=None) -> dict:
                 job["fit"], job["ai_note"] = result
 
     for job in fresh:
-        job["id"] = store.x(
-            "INSERT INTO jobs(uid,source,company,title,url,location,posted,salary,text,email,remote,fit,rule_fit,points,"
-            "reasons,ai_note,excluded,state,found_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (job["uid"], job["source"], job["company"], job["title"], job["url"], job["location"], job["posted"],
-             job["salary"], job["text"], job["email"], job["remote"], job["fit"], job["rule_fit"], job["points"],
-             json.dumps(job["reasons"], ensure_ascii=False), job["ai_note"], job["excluded"],
-             "excluded" if job["excluded"] else "new", now()))
+        job["id"] = _insert_job(store, job, "excluded" if job["excluded"] else "new")
     for e in errors:
         store.log(e, "error")
     good = [j for j in fresh if not j["excluded"]]
@@ -102,6 +96,47 @@ def run_search(store, fetch=sources.fetch, complete="auto", smtp=None) -> dict:
                         [("Entwurf", f"draft:{job['id']}"), ("Verwerfen", f"skip:{job['id']}")])
     sent = _auto_send(store, smtp or {}, [j["id"] for j in fresh])
     return {"found": len(found), "new": len(fresh), "good": len(good), "top": len(top), "errors": errors, "sent": sent}
+
+
+def _insert_job(store, job: dict, state: str) -> int:
+    return store.x(
+        "INSERT INTO jobs(uid,source,company,title,url,location,posted,salary,text,email,remote,fit,rule_fit,points,"
+        "reasons,ai_note,excluded,state,found_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (job["uid"], job["source"], job["company"], job["title"], job["url"], job["location"], job["posted"],
+         job["salary"], job["text"], job["email"], job["remote"], job["fit"], job["rule_fit"], job["points"],
+         json.dumps(job["reasons"], ensure_ascii=False), job["ai_note"], job["excluded"], state, now()))
+
+
+def add_job(store, form, complete="auto") -> tuple[int, bool]:
+    """A job ad pasted by hand (portal, newspaper, a friend). Returns (id, is_new). Nothing is fetched from the
+    link, and self-sending never sees these: it only looks at the jobs of its own search run."""
+    job = sources._job(source="manuell", **{k: str(form.get(k, "")).strip()
+                                              for k in ("title", "company", "url", "location", "salary")})
+    # Pasted text is plain already: the HTML stripping for feeds would eat "<...>" the user typed.
+    job["text"] = sources._clean(str(form.get("text", "")).replace("\r\n", "\n")).strip()[:20000]
+    job["email"] = sources.emails_in(job["text"])
+    if not job["title"]:
+        raise ValueError("Die Stelle braucht einen Titel.")
+    if str(form.get("url", "")).strip() and not job["url"]:
+        raise ValueError("Link: nur http(s)-Adressen")
+    job["uid"] = sources.uid(job["url"], job["company"], job["title"])
+    old = store.one("SELECT id FROM jobs WHERE uid=?", (job["uid"],))
+    if old:
+        return old["id"], False
+    cfg = scoring.config_from(store)
+    job.update(scoring.rule_score(job, cfg))
+    job["rule_fit"], job["ai_note"] = job["fit"], ""
+    if complete == "auto":
+        complete = ai.completer(store)
+    if complete and not job["excluded"]:
+        result = scoring.ai_score(job, letters.profile_text(store), f"Must: {', '.join(cfg['must'])}", complete)
+        if result:
+            job["fit"], job["ai_note"] = result
+    try:
+        # The user wants this ad, so it is listed as new; a matching exclusion is still shown on its page.
+        return _insert_job(store, job, "new"), True
+    except sqlite3.IntegrityError:  # double click
+        return store.one("SELECT id FROM jobs WHERE uid=?", (job["uid"],))["id"], False
 
 
 # ---------------------------------------------------------------- drafts and sending

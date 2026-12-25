@@ -146,6 +146,25 @@ EN = {
     "z. B. Praktikum, Werkstudent, Junior": "e.g. internship, working student, junior",
     "Öffentliche Schnittstelle, ohne Konto.": "Public interface, no account needed.",
     "Über mich (ein Absatz)": "About me (one paragraph)",
+    # manual job, follow-up, statistics, import
+    "Stelle einfügen": "Add job ad", "Bewerten und speichern": "Rate and save",
+    "Für Anzeigen aus Portalen, die die Suche nicht abfragt: Text hineinkopieren, bewerten, Anschreiben entwerfen. Der Link wird nur gespeichert, nicht abgerufen.":
+        "For ads from portals the search does not query: paste the text, get it rated, draft the letter. The link is only stored, never fetched.",
+    "Stelle aufgenommen und bewertet.": "Job added and rated.",
+    "Diese Stelle ist schon in der Liste.": "This job is already in the list.",
+    "Die Stelle braucht einen Titel.": "The job needs a title.",
+    "Link": "Link", "Link: nur http(s)-Adressen": "Link: http(s) addresses only",
+    "Nachfassen": "Follow up", "Seit längerem ohne Antwort.": "No answer for a while.", "Erledigt": "Done",
+    "Als nachgefasst vermerkt.": "Marked as followed up.",
+    "Nachfassen erinnern nach … Tagen": "Remind to follow up after … days",
+    "Gilt für Beworben und Eingangsbestätigung ohne Termin. 0 = aus.":
+        "Applies to Applied and Receipt confirmed without appointment. 0 = off.",
+    "Verschickt": "Sent", "Antwort bekommen": "Got an answer", "Eingeladen": "Invited", "Suchen": "Search",
+    "CSV importieren": "Import CSV", "Importieren": "Import",
+    "Gleiche Spalten wie beim Export, mindestens Firma und Stelle. Vorhandene Einträge werden übersprungen.":
+        "Same columns as the export, at least Company and Position. Existing entries are skipped.",
+    "Bitte eine CSV-Datei bis 8 MB wählen.": "Please choose a CSV file up to 8 MB.",
+    "Importiert": "Imported", "schon vorhanden": "already there", "Weitere Fehler": "More errors",
 }
 
 

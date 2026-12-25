@@ -86,3 +86,8 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0
 .cvrow { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; margin: .5rem 0; } .cvrow span { color: #444; } .cvrow p { margin: .2rem 0 0; }
 @media screen and (max-width: 620px) { .cv { padding: 1.25rem; } .cvrow { grid-template-columns: 1fr; gap: 0; } }
 @media print { .top, footer, .noprint, .flash { display: none; } body, main { background: #fff; padding: 0; } .cv { border: 0; padding: 0; } }
+.due { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; margin: .35rem 0; }
+.due a { flex: 1; min-width: 14rem; overflow-wrap: anywhere; }
+.due > button { margin: 0; }
+summary { cursor: pointer; font-weight: 600; }
+details.card { margin-top: 1rem; }

@@ -90,6 +90,8 @@ SETTINGS = {
         ("telegram.chat_id", "Chat-ID", "text", "Nur dieser Chat bekommt Nachrichten und darf Knöpfe drücken."),
     ]),
     "automatik": ("Automatik", [
+        ("followup.days", "Nachfassen erinnern nach … Tagen", "number",
+         "Gilt für Beworben und Eingangsbestätigung ohne Termin. 0 = aus."),
         ("schedule.search_time", "Tägliche Suche um", "time", "Leer = nur von Hand. Ist die Uhrzeit heute schon vorbei, startet die Suche gleich."),
         ("schedule.inbox_minutes", "Postfach lesen alle … Minuten", "number", "0 = nur von Hand."),
         ("inbox.auto_status", "Status aus erkannten Antworten selbst ändern", "check",
@@ -288,6 +290,7 @@ def create_app(store: Store | None = None) -> Flask:
         runner.settle(store)
         unclear = store.q("SELECT d.id, d.to_addr, d.subject FROM drafts d WHERE d.state='unclear' ORDER BY d.id")
         return render_template("dashboard.html", stats=stats, upcoming=upcoming, todo=todo, unclear=unclear,
+                               due=tracker.due(store, store.num("followup.days", 14)),
                                log=store.q("SELECT * FROM log ORDER BY id DESC LIMIT 6"))
 
     @app.post("/run/<what>")
@@ -317,6 +320,18 @@ def create_app(store: Store | None = None) -> Flask:
 
     def job_or_404(job_id):
         return store.one("SELECT * FROM jobs WHERE id=?", (job_id,)) or abort(404)
+
+    @app.route("/jobs/new", methods=["GET", "POST"])
+    def job_new():
+        if request.method == "POST":
+            try:
+                job_id, new = runner.add_job(store, request.form)
+            except ValueError as e:
+                flash(_(str(e)), "error")
+                return render_template("job_new.html", f=request.form)
+            flash(_("Stelle aufgenommen und bewertet." if new else "Diese Stelle ist schon in der Liste."))
+            return redirect(url_for("job", job_id=job_id))
+        return render_template("job_new.html", f={})
 
     @app.get("/jobs/<int:job_id>")
     def job(job_id):
@@ -406,7 +421,32 @@ def create_app(store: Store | None = None) -> Flask:
     # ------------------------------------------------------------ tracker
     @app.get("/tracker")
     def tracker_list():
-        return render_template("tracker.html", apps=tracker.rows(store))
+        status, search = request.args.get("status", ""), request.args.get("q", "")[:100]
+        status = status if status in tracker.STATUSES else ""
+        return render_template("tracker.html", apps=tracker.rows(store, status, search), status=status, q=search,
+                               statuses=tracker.STATUSES, stats=tracker.stats(store))
+
+    @app.post("/tracker/import")
+    def import_csv():
+        file = request.files.get("file")
+        data = file.read(MAX_UPLOAD + 1) if file else b""
+        if not data or len(data) > MAX_UPLOAD:
+            flash(_("Bitte eine CSV-Datei bis 8 MB wählen."), "error")
+            return redirect(url_for("tracker_list"))
+        added, skipped, problems = tracker.from_csv(store, data, lambda s: translate(s, "en"))
+        flash(f"{_('Importiert')}: {added} · {_('schon vorhanden')}: {skipped}")
+        for problem in problems[:5]:
+            flash(problem, "error")
+        if len(problems) > 5:
+            flash(f"{_('Weitere Fehler')}: {len(problems) - 5}", "error")
+        return redirect(url_for("tracker_list"))
+
+    @app.post("/tracker/<int:app_id>/followup")
+    def followup(app_id):
+        store.one("SELECT id FROM applications WHERE id=?", (app_id,)) or abort(404)
+        tracker.event(store, app_id, tracker.FOLLOWED_UP)
+        flash(_("Als nachgefasst vermerkt."))
+        return redirect(url_for("dashboard"))
 
     @app.route("/tracker/new", methods=["GET", "POST"])
     def application_new():

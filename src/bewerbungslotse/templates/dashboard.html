@@ -20,6 +20,14 @@
   <a class="tile" href="{{ url_for('jobs', state='drafted') }}"><b>{{ stats.drafts }}</b><span>{{ _('Offene Entwürfe') }}</span></a>
   <a class="tile" href="{{ url_for('tracker_list') }}"><b>{{ stats.apps }}</b><span>{{ _('Bewerbungen') }}</span><small>{{ stats.open }} {{ _('Laufend') }}</small></a>
 </div>
+{% if due %}
+<section class="card"><h2>{{ _('Nachfassen') }}</h2>
+  <p class="hint">{{ _('Seit längerem ohne Antwort.') }}</p>
+  {% for a in due[:10] %}<form method="post" action="{{ url_for('followup', app_id=a.id) }}" class="due"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <a href="{{ url_for('application', app_id=a.id) }}"><b>{{ a.company }}</b> – {{ a.position }}</a> <span class="hint">{{ a.since }}</span> <button>{{ _('Erledigt') }}</button></form>{% endfor %}
+  {% if due|length > 10 %}<p class="hint">+ {{ due|length - 10 }}</p>{% endif %}
+</section>
+{% endif %}
 <div class="cols">
 <section class="card"><h2>{{ _('Nächste Termine') }}</h2>
   {% for a in upcoming %}<p><a href="{{ url_for('application', app_id=a.id) }}"><b>{{ a.appointment|replace('T', ' ') }}</b> · {{ a.company }} – {{ a.position }}</a></p>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Stelle einfügen') }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('jobs') }}">← {{ _('Stellen') }}</a></p>
+<h1>{{ _('Stelle einfügen') }}</h1>
+<p class="hint">{{ _('Für Anzeigen aus Portalen, die die Suche nicht abfragt: Text hineinkopieren, bewerten, Anschreiben entwerfen. Der Link wird nur gespeichert, nicht abgerufen.') }}</p>
+<form method="post" class="card form"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ _('Stelle') }}<input name="title" value="{{ f.title }}" maxlength="200" required></label>
+  <label>{{ _('Firma') }}<input name="company" value="{{ f.company }}" maxlength="200"></label>
+  <label>{{ _('Link') }}<input name="url" type="url" value="{{ f.url }}" maxlength="500"></label>
+  <label>{{ _('Ort') }}<input name="location" value="{{ f.location }}" maxlength="200"></label>
+  <label>{{ _('Gehalt') }}<input name="salary" value="{{ f.salary }}" maxlength="200"></label>
+  <label>{{ _('Anzeigentext') }}<textarea name="text" rows="14" maxlength="20000">{{ f.text }}</textarea></label>
+  <button class="primary">{{ _('Bewerten und speichern') }}</button>
+</form>
+{% endblock %}

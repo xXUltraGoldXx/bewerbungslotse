@@ -9,6 +9,21 @@
     <a class="button" href="{{ url_for('export_ics') }}">{{ _('Kalender (ICS)') }}</a>
   </div>
 </div>
+{% if stats.sent %}
+<div class="tiles">
+  <div class="tile"><b>{{ stats.sent }}</b><span>{{ _('Verschickt') }}</span></div>
+  <div class="tile"><b>{{ stats.answered }} %</b><span>{{ _('Antwort bekommen') }}</span></div>
+  <div class="tile"><b>{{ stats.interviews }} %</b><span>{{ _('Eingeladen') }}</span></div>
+</div>
+{% endif %}
+<form class="filter" method="get">
+  <label>{{ _('Suchen') }} <input type="search" name="q" value="{{ q }}" maxlength="100"></label>
+  <label>{{ _('Status') }}
+  <select name="status"><option value="">{{ _('Alle') }}</option>
+    {% for s in statuses %}<option value="{{ s }}"{% if status == s %} selected{% endif %}>{{ _(STATUS_LABEL[s]) }}</option>{% endfor %}
+  </select></label>
+  <button>{{ _('Filtern') }}</button>
+</form>
 {% if apps %}
 <div class="tablewrap"><table>
 <thead><tr><th>{{ _('Firma') }}</th><th>{{ _('Stelle') }}</th><th>{{ _('Status') }}</th><th>{{ _('Beworben am') }}</th><th>{{ _('Termin') }}</th><th>{{ _('Nächster Schritt') }}</th></tr></thead>
@@ -19,4 +34,9 @@
 {% endfor %}
 </tbody></table></div>
 {% else %}<p class="hint">{{ _('Noch keine Einträge.') }}</p>{% endif %}
+<details class="card"><summary>{{ _('CSV importieren') }}</summary>
+  <p class="hint">{{ _('Gleiche Spalten wie beim Export, mindestens Firma und Stelle. Vorhandene Einträge werden übersprungen.') }}</p>
+  <form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="file" accept=".csv,text/csv" required> <button>{{ _('Importieren') }}</button></form>
+</details>
 {% endblock %}

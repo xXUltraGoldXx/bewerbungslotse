@@ -29,6 +29,7 @@ DEFAULTS = {
     "telegram.api_url": "https://api.telegram.org",
     "auto.enabled": "0",
     "inbox.auto_status": "1",
+    "followup.days": "14",
     "auto.threshold": "5",
     "auto.daily_max": "3",
     "schedule.search_time": "",

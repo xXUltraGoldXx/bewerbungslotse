@@ -61,7 +61,7 @@ def fill(store) -> bool:
     soon = (dt.datetime.now() + dt.timedelta(days=3)).replace(hour=10, minute=30).strftime("%Y-%m-%dT%H:%M")
     apps = [
         ("Seestern Software GmbH", "Backend-Entwicklerin Python", "interview", day(12), "E-Mail", soon, "Videogespräch vorbereiten", "bewerbung@seestern.example"),
-        ("Leuchtfeuer Digital AG", "Senior Developer", "confirmed", day(6), "Portal", "", "Auf Antwort warten", ""),
+        ("Leuchtfeuer Digital AG", "Senior Developer", "confirmed", day(18), "Portal", "", "Auf Antwort warten", ""),
         ("Wattwurm Hosting", "Python Engineer", "applied", day(2), "E-Mail", "", "Auf Antwort warten", "jobs@wattwurm.example"),
         ("Deichgraf Consulting", "Softwareentwicklerin", "rejected", day(20), "E-Mail", "", "", "hr@deichgraf.example"),
         ("Möwe Mobility", "Backend Developer", "prepared", "", "Portal", "", "Unterlagen hochladen", ""),
