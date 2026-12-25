@@ -13,6 +13,8 @@ wird alles im Browser.
 
 - **Suche** in Quellen ohne Konto: Jobbörse der Bundesagentur für Arbeit, Arbeitnow, Personio-Karriereseiten
   frei wählbarer Firmen und beliebige RSS-/Atom-Feeds.
+- **Anzeige von Hand einfügen**, etwa aus einem Portal, das die Suche nicht abfragt: sie wird wie die anderen
+  bewertet, und das Anschreiben lässt sich entwerfen. Der Link wird gespeichert, nie abgerufen.
 - **Fit 1–5** je Anzeige nach eigenen Regeln: Pflicht- und Wunsch-Stichwörter, Homeoffice-Wunsch,
   Gehalts-Untergrenze, Ausschlüsse für Titel und Firmen. Eine KI kann die Bewertung verfeinern. Das ist
   freiwillig und geht mit OpenAI-kompatiblen Servern (auch lokal, z. B. Ollama oder LM Studio) und Anthropic.
@@ -20,7 +22,9 @@ wird alles im Browser.
   Selbstversand ab einer Fit-Schwelle gibt es, er ist ab Werk aus und hat eine Tagesgrenze.
 - **Postfach**: liest das Mailkonto per IMAP (nur lesend) und erkennt Eingangsbestätigung, Absage, Einladung
   und Mails, bei denen noch etwas zu tun ist. Der Status im Tracker zieht nach.
-- **Tracker** mit Verlauf, Export als CSV und Excel, Termine als ICS.
+- **Tracker** mit Verlauf, Suche und Filter, Antwort- und Einladungsquote, Export als CSV und Excel,
+  CSV-Import (die bisherige Tabelle mitbringen), Termine als ICS.
+- **Nachfass-Erinnerung**: Bewerbungen ohne Antwort stehen nach 14 Tagen (einstellbar) auf der Übersicht.
 - **Lebenslauf** als Druckansicht aus den Profildaten.
 - **Telegram-Bot** (freiwillig) für Meldungen und drei Knöpfe: Entwurf, Senden, Verwerfen.
 - Oberfläche auf Deutsch und Englisch.
@@ -59,7 +63,7 @@ uv tool install git+https://github.com/xXUltraGoldXx/bewerbungslotse.git
 bewerbungslotse
 ```
 
-Aus dem Release-Download: `pip install bewerbungslotse-0.1.0-py3-none-any.whl`.
+Aus dem Release-Download: `pip install bewerbungslotse-0.2.0-py3-none-any.whl`.
 
 Für Anthropic als KI-Anbieter muss das Paket `anthropic` in derselben Umgebung liegen:
 `uv tool install --with anthropic git+https://github.com/xXUltraGoldXx/bewerbungslotse.git`

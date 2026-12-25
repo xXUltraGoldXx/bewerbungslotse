@@ -7,12 +7,16 @@ each one fits you, drafts the cover letter, sends it through your own mail accou
 the replies and keeps the tracker up to date. Everything runs on your machine and is configured in the
 browser.
 
+[![CI](https://github.com/xXUltraGoldXx/bewerbungslotse/actions/workflows/ci.yml/badge.svg)](https://github.com/xXUltraGoldXx/bewerbungslotse/actions/workflows/ci.yml)
+
 ![Job list with fit rating](docs/screenshots/stellen.png)
 
 ## What it does
 
 - **Search** in sources that need no account: the job board of the German Federal Employment Agency
   (Bundesagentur für Arbeit), Arbeitnow, Personio career pages of companies you name, and any RSS/Atom feed.
+- **Paste an ad by hand** from a portal the search does not query: it is rated like the others and you can
+  draft the letter. The link is stored, never fetched.
 - **Fit 1–5** for every ad from your own rules: required and nice-to-have keywords, remote wish, minimum
   salary, excluded title words and companies. An AI provider can refine the rating. This is optional and
   works with OpenAI-compatible servers (including local ones such as Ollama or LM Studio) and Anthropic.
@@ -21,7 +25,9 @@ browser.
   Self-sending above a fit threshold exists, is off by default and has a daily cap.
 - **Inbox**: reads your mailbox over IMAP (read-only) and recognises receipt, rejection, interview
   invitation and "action needed" mails. The tracker status follows.
-- **Tracker** with history, CSV and Excel export, appointments as ICS.
+- **Tracker** with history, search and filter, answer and invitation rate, CSV and Excel export, CSV import
+  (bring the spreadsheet you kept so far), appointments as ICS.
+- **Follow-up reminders**: applications without an answer show up on the overview after 14 days (adjustable).
 - **CV** as a print view built from your profile.
 - **Telegram bot** (optional) for notifications and three buttons: draft, send, dismiss.
 - Interface in German and English.
@@ -60,7 +66,7 @@ uv tool install git+https://github.com/xXUltraGoldXx/bewerbungslotse.git
 bewerbungslotse
 ```
 
-From a release download: `pip install bewerbungslotse-0.1.0-py3-none-any.whl`.
+From a release download: `pip install bewerbungslotse-0.2.0-py3-none-any.whl`.
 
 For Anthropic as AI provider the `anthropic` package has to be in the same environment:
 `uv tool install --with anthropic git+https://github.com/xXUltraGoldXx/bewerbungslotse.git`
